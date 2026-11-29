@@ -59,6 +59,17 @@ Salin `.env.example` → `.env.local` bila domain berbeda:
 NEXT_PUBLIC_SITE_URL=https://caraka.co.id
 ```
 
+### Hosting (Hostinger Cloud)
+
+Situs di-deploy sebagai aplikasi Node.js (Next.js) di Hostinger Cloud dengan environment variable:
+
+| Variabel | Domain sementara | Setelah caraka.co.id aktif |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | `https://<subdomain>.hostingersite.com` | `https://caraka.co.id` |
+| `SITE_NOINDEX` | `true` (tidak diindeks Google) | `false` atau hapus |
+
+Kedua variabel dibaca saat **build**, jadi setelah mengubahnya jalankan build ulang (deploy ulang).
+
 ## Mengubah konten
 
 Hampir semua teks, kontak, armada, pelanggan, layanan, dan FAQ ada di **`src/lib/site.ts`**.

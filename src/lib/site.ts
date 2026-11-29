@@ -10,6 +10,13 @@
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://caraka.co.id").replace(/\/$/, "");
 
+/**
+ * true selama situs berjalan di domain sementara (mis. *.hostingersite.com):
+ * semua halaman diberi `noindex` (meta + header X-Robots-Tag) agar URL sementara
+ * tidak terindeks dan menjadi konten duplikat saat pindah ke caraka.co.id.
+ */
+export const NOINDEX = process.env.SITE_NOINDEX === "true";
+
 /** Tanggal pembaruan konten terakhir (dipakai sitemap & schema). */
 export const CONTENT_UPDATED = "2026-11-29";
 
