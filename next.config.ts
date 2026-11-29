@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +11,31 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  /** Pertahankan URL situs lama (caraka.co.id, WordPress) agar tautan lama tetap berfungsi. */
+  async redirects() {
+    return [
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/jasa-sewa-truk", destination: "/layanan-kami/jasa-sewa-truk", permanent: true },
+      { source: "/management", destination: "/tentang-kami", permanent: true },
+      { source: "/feed", destination: "/", permanent: true },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
   },
 };
 

@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Caraka Transport — Website 2027
 
-## Getting Started
+Website korporat **Caraka Transport** (jasa sewa truk, transportasi barang, dan supply chain management —
+Jakarta & Cikarang, Bekasi), dibangun ulang dari arsip situs lama `caraka.co.id`.
 
-First, run the development server:
+> Sumber setiap fakta dan daftar hal yang perlu dikonfirmasi: **[CONTENT-SOURCES.md](CONTENT-SOURCES.md)**.
+
+## Teknologi
+
+- **Next.js 16** (App Router, Turbopack, Cache Components) + **React 19** + **TypeScript**
+- **Tailwind CSS v4**, font **Plus Jakarta Sans**, ikon **lucide-react**
+- Semua halaman **dirender statis** (SSG) — cepat dan murah di-hosting
+- Gambar: `next/image` (AVIF/WebP otomatis, lazy-load)
+
+## Halaman
+
+| URL | Isi |
+| --- | --- |
+| `/` | Beranda: hero, fakta singkat, layanan, keunggulan, armada, pelanggan, FAQ |
+| `/tentang-kami` | Sejarah, arti nama *Catur Wira Pusaka*, tonggak sejarah, komitmen |
+| `/layanan-kami` | Ringkasan 3 layanan + alur kerja sama |
+| `/layanan-kami/jasa-sewa-truk` · `/transport` · `/supply-chain-management` | Detail layanan + FAQ |
+| `/armada` | 7 tipe truk dikelompokkan per kelas |
+| `/pelanggan` | Pelanggan utama |
+| `/faq` | Semua pertanyaan umum |
+| `/hubungi-kami` | 2 kantor (telepon klik-untuk-panggil, Google Maps) + formulir penawaran |
+
+URL lama dialihkan permanen (308): `/jasa-sewa-truk` → `/layanan-kami/jasa-sewa-truk`,
+`/management` → `/tentang-kami`, `/home` → `/`.
+
+## SEO, AEO & GEO
+
+- **Metadata lengkap** per halaman: title, description, canonical, Open Graph, Twitter card, `lang="id"`.
+- **Structured data (JSON-LD)**: `Organization`, `LocalBusiness`, `WebSite`, `WebPage`/`AboutPage`/`ContactPage`,
+  `Service`, `FAQPage`, `BreadcrumbList`, `ItemList`.
+- **AEO (Answer Engine Optimization)**: blok jawaban ringkas & "Fakta singkat" di beranda, FAQ dengan
+  jawaban faktual singkat di setiap halaman layanan, heading berbentuk pertanyaan.
+- **GEO (Generative Engine Optimization)**: `/llms.txt` (ringkasan Markdown untuk LLM), `robots.txt`
+  yang secara eksplisit mengizinkan crawler AI (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, dll.),
+  fakta konsisten di semua halaman dari satu sumber data (`src/lib/site.ts`).
+- `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, favicon & apple-touch-icon, OG image 1200×630.
+- HTML semantik, skip link, fokus keyboard terlihat, kontras warna AA, menu & dropdown aksesibel
+  (`aria-expanded`, tombol Escape), `prefers-reduced-motion`.
+
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm run start   # produksi
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Konfigurasi
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Salin `.env.example` → `.env.local` bila domain berbeda:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_SITE_URL=https://caraka.co.id
+```
 
-## Learn More
+## Mengubah konten
 
-To learn more about Next.js, take a look at the following resources:
+Hampir semua teks, kontak, armada, pelanggan, layanan, dan FAQ ada di **`src/lib/site.ts`**.
+Ubah di sana, dan semua halaman + structured data + `llms.txt` ikut diperbarui.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Gambar & logo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Foto ilustrasi dan simbol logo dibuat dengan model **OpenAI `gpt-image-2.6-sunburst`** via OpenRouter.
 
-## Deploy on Vercel
+```bash
+# 1) generate gambar mentah (PNG) ke folder sementara — butuh OPENROUTER_API_KEY
+OPENROUTER_API_KEY=... node scripts/generate-images.mjs ./generated            # semua
+OPENROUTER_API_KEY=... node scripts/generate-images.mjs ./generated armada     # satu gambar
+# 2) optimasi ke WebP + buat ikon (favicon, icon.png, apple-icon.png, public/brand/caraka-mark.png)
+node scripts/optimize-images.mjs ./generated
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Prompt setiap gambar ada di `scripts/generate-images.mjs`. Gambar OG (`src/app/opengraph-image.jpg`)
+dirender dari template `scripts/og/og.html` dengan browser headless (Chrome/Edge):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+msedge --headless=new --allow-file-access-from-files --window-size=1200,630 \
+  --screenshot=og.png file:///<path-repo>/scripts/og/og.html
+```
+
+**Catatan:** foto adalah ilustrasi AI, bukan foto armada asli — sebaiknya diganti foto asli bila tersedia.
+
+## Formulir kontak
+
+Situs bersifat statis tanpa server email. Formulir "Minta Penawaran" menyusun email lengkap lalu
+membukanya di aplikasi email pengunjung (`mailto:`), dan hal ini dijelaskan di bawah tombol kirim.
+Untuk pengiriman langsung dari server, sambungkan ke layanan email (mis. Resend) melalui Server Action.
+
+## Struktur
+
+```
+src/
+  app/            # rute (page.tsx), sitemap, robots, manifest, llms.txt, ikon, OG image
+  components/     # Header, SiteNav, Footer, PageHero, ServiceDetail, FaqList, ContactForm, ...
+  lib/site.ts     # SATU sumber data perusahaan
+  lib/seo.ts      # helper metadata & JSON-LD
+public/images/    # foto (WebP)
+public/brand/     # simbol logo
+scripts/          # generator & optimasi gambar, template OG
+```
