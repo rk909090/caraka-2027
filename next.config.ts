@@ -4,13 +4,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  /** Server mandiri (standalone) — format yang dideteksi & dijalankan Hostinger Node.js. */
+  output: "standalone",
+  experimental: {
+    // Batasi worker build agar tidak melebihi batas proses akun hosting bersama.
+    cpus: 4,
   },
   images: {
     formats: ["image/avif", "image/webp"],

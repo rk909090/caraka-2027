@@ -70,6 +70,10 @@ Situs di-deploy sebagai aplikasi Node.js (Next.js) di Hostinger Cloud dengan env
 
 Kedua variabel dibaca saat **build**, jadi setelah mengubahnya jalankan build ulang (deploy ulang).
 
+Catatan build: `npm run build` memakai **webpack** (`next build --webpack`) dan output **standalone**.
+Turbopack gagal di build server Hostinger karena tidak dapat menjalankan proses Node terpisah untuk
+PostCSS/Tailwind; webpack memproses CSS di dalam proses yang sama. `npm run dev` tetap memakai Turbopack.
+
 ## Mengubah konten
 
 Hampir semua teks, kontak, armada, pelanggan, layanan, dan FAQ ada di **`src/lib/site.ts`**.
